@@ -1,17 +1,28 @@
 /* =========================================================
    AgroScan — регистрация, вход и хранение данных
    ВАЖНО: это демо-версия. Пользователи хранятся в браузере
-   (в памяти). Для настоящего продукта эти функции нужно
+   (localStorage). Для настоящего продукта эти функции нужно
    заменить на запросы к серверу (например, FastAPI + Neon).
    ========================================================= */
 
-// Версия для предпросмотра: данные хранятся только в памяти страницы
 const Store = (() => {
+  // Безопасное хранилище: если localStorage недоступен — храним в памяти
   const mem = {};
+  let ok = true;
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { ok = false; }
   return {
-    get(k, d = null) { return k in mem ? JSON.parse(mem[k]) : d; },
-    set(k, v) { mem[k] = JSON.stringify(v); },
-    del(k) { delete mem[k]; }
+    get(key, def = null) {
+      try {
+        const v = ok ? localStorage.getItem(key) : mem[key];
+        return v == null ? def : JSON.parse(v);
+      } catch (e) { return def; }
+    },
+    set(key, val) {
+      const s = JSON.stringify(val);
+      try { ok ? localStorage.setItem(key, s) : (mem[key] = s); }
+      catch (e) { mem[key] = s; } // переполнение — оставляем в памяти
+    },
+    del(key) { try { ok ? localStorage.removeItem(key) : delete mem[key]; } catch (e) {} }
   };
 })();
 
@@ -117,3 +128,17 @@ function initAuthModal({ onSuccess } = {}) {
   const u = Auth.current();
   if (u) document.querySelectorAll('[data-auth="login"]').forEach(b => (b.textContent = 'Кабинет'));
 }
+
+/* ---------- Светлая / тёмная тема ---------- */
+function initTheme() {
+  const root = document.documentElement;
+  let theme = Store.get('agro_theme') || root.getAttribute('data-theme') ||
+    (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  root.setAttribute('data-theme', theme);
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    Store.set('agro_theme', theme);
+  }));
+}
+document.addEventListener('DOMContentLoaded', initTheme);

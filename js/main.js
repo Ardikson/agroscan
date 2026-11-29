@@ -10,7 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const onScroll = () => header.classList.toggle('scrolled', scrollY > 30);
   onScroll(); addEventListener('scroll', onScroll, { passive: true });
   const nav = document.querySelector('.nav');
-  document.querySelector('.burger').addEventListener('click', () => nav.classList.toggle('open'));
+  document.querySelector('.burger').addEventListener('click', () => {
+    nav.classList.toggle('open');
+    header.classList.toggle('scrolled', nav.classList.contains('open') || scrollY > 30);
+  });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 
   /* ---------- Плавное появление блоков ---------- */
