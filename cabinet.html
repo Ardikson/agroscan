@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — AgroScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dash" id="dash" hidden>
+  <!-- ===== Боковое меню ===== -->
+  <aside class="side" id="side">
+    <a href="index.html" class="logo">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M16 26c0-7 3-12 9-14-7 0-11 3-12 8"/><path d="M3 16h26" stroke-dasharray="2 3"/></svg>
+      AgroScan
+    </a>
+    <nav>
+      <button data-tab="overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Обзор</button>
+      <button data-tab="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 14l4-4 4 4 3-3 5 5"/></svg>Анализ снимка</button>
+      <button data-tab="fields"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V10l7-6 7 6v10"/></svg>Мои поля</button>
+      <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>История</button>
+      <button data-tab="herd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8c2-3 5-3 8-3s6 0 8 3M6 8v8a6 6 0 0012 0V8"/></svg>Стадо</button>
+      <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Тариф</button>
+    </nav>
+    <div style="margin-top:auto">
+      <p style="font-size:var(--text-sm)"><b id="uName"></b><br><span class="muted" id="uEmail" style="font-size:var(--text-xs)"></span></p>
+      <button class="btn btn--ghost btn--sm btn--block" id="logout" style="margin-top:.8rem">Выйти</button>
+    </div>
+  </aside>
+
+  <!-- ===== Основная часть ===== -->
+  <main class="main">
+    <div class="dash-top"><a href="index.html" class="logo">AgroScan</a><button class="burger" id="sideToggle" aria-label="Меню"><span></span></button></div>
+
+    <!-- Обзор -->
+    <section class="panel active" data-panel="overview">
+      <span class="eyebrow">Личный кабинет</span>
+      <h1 id="hello">Добро пожаловать</h1>
+      <div class="kpis">
+        <div class="kpi"><span>Тариф</span><b id="kPlan">—</b></div>
+        <div class="kpi"><span>Осталось вылетов</span><b id="kFlights">—</b><div class="bar"><i id="kBar"></i></div></div>
+        <div class="kpi"><span>Полей</span><b id="kFields">0</b></div>
+        <div class="kpi"><span>Анализов</span><b id="kAnalyses">0</b></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card" style="transform:none">
+          <h3>Заказать вылет дрона</h3>
+          <p>Выберите поле — дрон прилетит в ближайшее окно погоды.</p>
+          <div class="row" style="margin-top:1rem">
+            <select class="input" id="flightField"></select>
+            <button class="btn btn--primary btn--sm" id="orderFlight">Заказать</button>
+          </div>
+          <p class="form-msg" id="flightMsg"></p>
+        </div>
+        <div class="card" style="transform:none">
+          <h3>Telegram-бот</h3>
+          <p>Отправьте фото поля боту и получите NDVI-карту прямо в мессенджере.</p>
+          <a href="https://t.me/agroscan_demo_bot" target="_blank" rel="noopener" class="btn btn--ghost btn--sm" style="margin-top:1rem">Открыть @agroscan_demo_bot</a>
+        </div>
+      </div>
+      <h3 style="margin:2rem 0 1rem">Последние анализы</h3>
+      <div class="history" id="recent"></div>
+    </section>
+
+    <!-- Анализ -->
+    <section class="panel" data-panel="analyze">
+      <span class="eyebrow">NDVI</span>
+      <h1>Анализ снимка поля</h1>
+      <p class="muted" style="margin:.5rem 0 1.5rem">Результат автоматически сохраняется в историю.</p>
+      <div class="analyzer" id="analyzer">
+        <div>
+          <div class="analyzer__stage">
+            <canvas aria-label="NDVI-карта"></canvas>
+            <div class="drop" role="button" tabindex="0"><div><b>Перетащите фото поля сюда</b>или нажмите, чтобы выбрать файл</div></div>
+            <input type="file" accept="image/*" hidden>
+          </div>
+          <div class="legend"></div>
+          <div class="legend-labels"><span>−0.2 стресс</span><span>0.3</span><span>0.8 здоровое</span></div>
+        </div>
+        <div class="card" style="transform:none">
+          <div class="field"><label for="anField">Поле</label><select class="input" id="anField"></select></div>
+          <div class="field"><label for="mode">Тип снимка</label>
+            <select class="input" name="mode" id="mode"><option value="noir">Камера NoIR</option><option value="rgb">Обычное фото (RGB)</option></select></div>
+          <div class="field"><label for="thr">Порог <output class="thr-out">0.30</output></label>
+            <input class="range" type="range" id="thr" name="threshold" min="0.05" max="0.6" step="0.01" value="0.3"></div>
+          <div class="toolbar">
+            <button class="btn btn--primary btn--sm" data-act="sample">Тестовый снимок</button>
+            <button class="btn btn--ghost btn--sm" data-act="upload">Загрузить фото</button>
+          </div>
+          <div class="result" style="margin-top:1.2rem"><p class="muted">Загрузите снимок.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Поля -->
+    <section class="panel" data-panel="fields">
+      <span class="eyebrow">Хозяйство</span>
+      <h1>Мои поля</h1>
+      <form class="card" id="fieldForm" style="transform:none;margin:1.5rem 0">
+        <h3>Добавить поле</h3>
+        <div class="row" style="margin-top:1rem">
+          <input class="input" name="name" placeholder="Название, напр. «Северное»" required>
+          <input class="input" name="area" type="number" min="1" placeholder="Площадь, га" required>
+          <select class="input" name="crop"><option>Пшеница</option><option>Ячмень</option><option>Подсолнечник</option><option>Картофель</option><option>Теплица</option><option>Пастбище</option></select>
+          <button class="btn btn--primary btn--sm">Добавить</button>
+        </div>
+      </form>
+      <div id="fieldList"></div>
+    </section>
+
+    <!-- История -->
+    <section class="panel" data-panel="history">
+      <span class="eyebrow">Архив</span>
+      <h1>История анализов</h1>
+      <div class="history" id="historyList" style="margin-top:1.5rem"></div>
+    </section>
+
+    <!-- Стадо -->
+    <section class="panel" data-panel="herd">
+      <span class="eyebrow">КРС</span>
+      <h1>Мониторинг стада</h1>
+      <div class="kpis">
+        <div class="kpi"><span>Голов в стаде</span><b>26</b></div>
+        <div class="kpi"><span>Вне стада</span><b style="color:var(--warn)">1</b></div>
+        <div class="kpi"><span>Быков под контролем</span><b>2</b></div>
+        <div class="kpi"><span>Последний облёт</span><b id="lastFly">—</b></div>
+      </div>
+      <div class="alerts" style="max-height:none">
+        <div class="alert"><time>08:42</time><div>Корова #117 отошла от стада на 240 м (северо-западный угол пастбища).</div></div>
+        <div class="alert alert--danger"><time>07:15</time><div>Возможный поединок быков Б-1 и Б-2 — расстояние 30 м. Рекомендуем развести животных.</div></div>
+        <div class="alert alert--ok"><time>06:00</time><div>Утренний облёт завершён: 26 из 26 голов на месте.</div></div>
+      </div>
+      <p class="muted" style="margin-top:1rem;font-size:var(--text-sm)">Живая симуляция — на <a href="index.html#livestock" style="color:var(--accent)">главной странице</a>. Модуль доступен в тарифе «Агрохолдинг» или как дополнение.</p>
+    </section>
+
+    <!-- Тариф -->
+    <section class="panel" data-panel="plan">
+      <span class="eyebrow">Подписка</span>
+      <h1>Ваш тариф</h1>
+      <div class="grid grid-3" id="planList" style="margin-top:1.5rem"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Окно входа (если пользователь не вошёл) -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal__box">
+    <a href="index.html" class="modal__close" aria-label="На главную" style="display:grid;place-items:center">×</a>
+    <h2 id="authTitle" style="font-size:var(--text-xl)">Войдите в кабинет</h2>
+    <div class="tabs"><button data-mode="login" class="active">Вход</button><button data-mode="reg">Регистрация</button></div>
+    <form id="formLogin">
+      <div class="field"><label for="lEmail">Email</label><input class="input" id="lEmail" name="email" type="email" required></div>
+      <div class="field"><label for="lPass">Пароль</label><input class="input" id="lPass" name="password" type="password" required></div>
+      <button class="btn btn--primary btn--block">Войти</button><p class="form-msg"></p>
+    </form>
+    <form id="formReg" hidden>
+      <div class="field"><label for="rName">Имя</label><input class="input" id="rName" name="name" required></div>
+      <div class="field"><label for="rFarm">Хозяйство</label><input class="input" id="rFarm" name="farm"></div>
+      <div class="field"><label for="rEmail">Email</label><input class="input" id="rEmail" name="email" type="email" required></div>
+      <div class="field"><label for="rPass">Пароль</label><input class="input" id="rPass" name="password" type="password" required minlength="6"></div>
+      <button class="btn btn--primary btn--block">Создать аккаунт</button><p class="form-msg"></p>
+    </form>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/ndvi.js"></script>
+<script src="js/cabinet.js"></script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
