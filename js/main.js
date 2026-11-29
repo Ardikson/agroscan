@@ -31,6 +31,15 @@ document.addEventListener('DOMContentLoaded', () => {
     cio.observe(chat);
   }
 
+  /* ---------- Пример: снимок NoIR → NDVI-карта ---------- */
+  const raw = document.getElementById('camRaw'), map = document.getElementById('camNdvi');
+  if (raw && map) {
+    const sample = NDVI.sample(640, 480);
+    raw.width = 640; raw.height = 480;
+    raw.getContext('2d').drawImage(sample, 0, 0);
+    NDVI.analyze(sample, map, { mode: 'noir', threshold: 0.3 });
+  }
+
   initPricing();
   initCalc();
   initHerd();

@@ -21,6 +21,7 @@
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#how">Как работает</a>
+      <a href="#camera">Камера</a>
       <a href="#demo">NDVI-демо</a>
       <a href="#livestock">Скот</a>
       <a href="#pricing">Тарифы</a>
@@ -102,6 +103,60 @@
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3L2 11l7 3 3 7z"/><path d="M9 14l5-5"/></svg></div>
         <h3>Отчёт в Telegram</h3><p>Фермер получает цветную карту и текст: сколько зон, где они и какой средний индекс.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NDVI-КАМЕРА ================= -->
+<section class="section" id="camera">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow">NDVI-камера</span>
+        <h2>Что такое NDVI-камера и как она работает с фото</h2>
+      </div>
+      <p class="muted" style="max-width:42ch">Мы используем камеру NoIR — обычную камеру без инфракрасного фильтра — и синий фильтр на объективе. Так один снимок содержит сразу два «слоя»: видимый свет и ближний инфракрасный.</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg></div>
+        <h3>1. Камера без ИК-фильтра</h3>
+        <p>В обычной камере стоит фильтр, который блокирует инфракрасный свет. В камере NoIR (No InfraRed) его нет, поэтому она «видит» ближний инфракрасный свет (NIR), невидимый для глаза.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18" fill="currentColor" fill-opacity=".25"/></svg></div>
+        <h3>2. Синий фильтр</h3>
+        <p>На объектив ставится синий фильтр: он пропускает синий и инфракрасный свет, но задерживает красный. В итоге красный канал фото записывает NIR, а синий — видимый свет.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c0-8 3-13 9-15-8 0-13 4-14 10"/><path d="M3 21c3-1 6-1 9 1"/></svg></div>
+        <h3>3. Почему это работает</h3>
+        <p>Здоровый лист поглощает видимый свет для фотосинтеза и сильно отражает инфракрасный. Больное или сухое растение отражает меньше NIR. Эта разница и есть индекс NDVI.</p>
+      </div>
+    </div>
+
+    <div class="cam-flow reveal">
+      <figure>
+        <canvas id="camRaw" aria-label="Пример исходного снимка камеры NoIR"></canvas>
+        <figcaption><b>Исходное фото NoIR</b>Здоровые растения на снимке выглядят розово-красными: красный канал заполнен инфракрасным светом.</figcaption>
+      </figure>
+      <div class="cam-formula">
+        <span class="mono">NDVI =</span>
+        <div class="frac"><span>NIR − Видимый</span><span>NIR + Видимый</span></div>
+        <p class="muted">Считается для каждого пикселя. Результат от −1 до 1: выше 0.5 — здоровые растения, ниже 0.3 — проблемная зона.</p>
+      </div>
+      <figure>
+        <canvas id="camNdvi" aria-label="NDVI-карта, построенная из этого снимка"></canvas>
+        <figcaption><b>NDVI-карта</b>Тот же снимок после расчёта: зелёный — здоровые растения, жёлто-красный — участок стресса.</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid grid-4 cam-tips reveal">
+      <div><b>Снимайте при солнце</b><span class="muted">Ровный дневной свет, без резких теней.</span></div>
+      <div><b>Сверху, с дрона</b><span class="muted">Камера смотрит вниз, поле целиком в кадре.</span></div>
+      <div><b>Высота 30–100 м</b><span class="muted">Чем ниже полёт, тем детальнее карта.</span></div>
+      <div><b>Формат JPG или PNG</b><span class="muted">Отправьте боту или загрузите в демо ниже.</span></div>
     </div>
   </div>
 </section>
@@ -369,11 +424,11 @@
     <div class="section-head reveal"><div><span class="eyebrow">Команда</span><h2>Кто делает AgroScan</h2></div>
       <p class="muted" style="max-width:40ch">Работаем при поддержке Maker Space. Ведём переговоры с KIMEP и аграрным университетом.</p></div>
     <div class="grid grid-3">
-      <div class="card member reveal"><div class="avatar">А</div><small>Технологии</small><h3>Аяулым</h3><p>CEO</p></div>
+      <div class="card member reveal"><div class="avatar">А</div><small>CEO</small><h3>Аяулым</h3><p>Руководитель проекта и стратегия развития. CEO</p></div>
       <div class="card member reveal"><div class="avatar">С</div><small>Финансы</small><h3>Суфишо</h3><p>Финансовая модель: расходы, зарплаты, тарифы, выручка.</p></div>
       <div class="card member reveal"><div class="avatar">Р</div><small>Аналитика рынка</small><h3>Рашод</h3><p>Анализ конкурентов и наши преимущества.</p></div>
-      <div class="card member reveal"><div class="avatar">Э</div><small>Digital</small><h3>Эдиль</h3><p>Сайт, личный кабинет, визуал проекта.</p></div>
-      <div class="card member reveal"><div class="avatar">А</div><small>Партнёрства</small><h3>Ардашер</h3><p>NDVI-пайплайн, Telegram-бот, веб-панель</p></div>
+      <div class="card member reveal"><div class="avatar">Э</div><small>Веб-панели</small><h3>Эдиль</h3><p>Сайт, личный кабинет, визуал проекта.</p></div>
+      <div class="card member reveal"><div class="avatar">А</div><small>Партнёрства</small><h3>Ардашер</h3><p>NDVI-пайплайн,Telegram-бот,Веб-панель</p></div>
       <div class="card member reveal"><div class="avatar">Р</div><small>Эксперты</small><h3>Рамазан</h3><p>Аграрный университет, контакты и встречи с экспертами.</p></div>
     </div>
   </div>
